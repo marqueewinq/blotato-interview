@@ -229,3 +229,7 @@ Reliability:
   - on_message: the conversation is already link_sent, no longer open -- returns
 - If the user's reply had no valid email, a re-run asks for the email a second time -- i guess it's fine
 - If we crash just after first insert, we only free it in Scheduler, after 24h -- can tune
+
+---
+
+I wrote most of this myself; asked AI to fill in the functions bodies, models definitions. Also AI reviewed the full thing.
