@@ -37,10 +37,14 @@ We also need some kind of `Scheduler` pod/job to refresh tokens before expiry an
 Worker's state machine is simple:
 
 1. `comment_received`: text matches `pricing` (case-insensitive, word boundary), author not own account
-2. `public_replied`: `POST /{comment_id}/replies` "Sent you a DM!"
-3. `awaiting_email`: `POST /{ig_id}/messages` with `recipient: {comment_id}`
+2. `dm_sent`: `POST /{ig_id}/messages` with `recipient: {comment_id}`
+    on failure -> `failed` and skip public reply
+3. `awaiting_email`: `POST /{comment_id}/replies` "Sent you a DM!"
 4. `email_received`: `messages` webhook from same igsid; extract and validate email
-5. `link_sent`: `POST /{ig_id}/messages` with `recipient: {id: igsid}`.
+    invalid -> re-prompt, 24h window is open now
+5. `link_sent`: `POST /{ig_id}/messages` with `recipient: {id: igsid}`
+
+Terminal states: `link_sent` and `failed`; also `expired` (set by `Scheduler`)
 
 Meta's and our quirks:
 
