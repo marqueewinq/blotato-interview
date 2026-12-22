@@ -65,13 +65,18 @@ I assume this is not supposed to be fully coded, so i reuse the things you state
 Design points:
 
 1. Postgres covers queue, dedup and concurrency through constraints (to keep less code)
+   
     Why? No need to introduce other systems and additional logic we need to support
-2. Handlers run in Worker, fed from a Postgres `jobs` table (`FOR UPDATE SKIP LOCKED`, 5-min lease, delete after handler)
+  
+4. Handlers run in Worker, fed from a Postgres `jobs` table (`FOR UPDATE SKIP LOCKED`, 5-min lease, delete after handler)
+    
     Rate limit (750 private replies/hour) is an hourly counter per account (`insert ... on conflict do update ... where n < 750`); only `comment` jobs take a slot
     Over the limit -> job pushed to next hour
     Meta rate-limit error -> job retried in 15 min (Meta's count may differ from ours; also absorbs fixed-window burst at hour boundary)
     7-day window leaves room for ~126K comments/account backlog (clean up in scheduler)
-3. Automation is just a config row
+
+5. Automation is just a config row
+    
     Why? No need to generalize now (later can introduce several tables/worker queues for different flows)
 
 Postgres side:
